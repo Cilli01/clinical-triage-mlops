@@ -1,9 +1,12 @@
-# Sistema de Triagem Automática de Laudos Médicos
-## MLET Tech Challenge - Fase 3: MLOps e Ciclo de Vida do Modelo
+# Triagem de laudos com NLP e MLOps
 
-Este repositório contém a solução completa para o sistema de triagem automática de laudos médicos de um hospital de referência, com foco na classificação automatizada de níveis de urgência (**Normal**, **Atenção** e **Urgente**). 
+Projeto acadêmico em equipe da FIAP · MLET Tech Challenge, fase 3
 
-O projeto adota práticas rigorosas de MLOps, abrangendo desde a concepção arquitetural e a otimização de latência do modelo de Processamento de Linguagem Natural (NLP) até a orquestração de pipelines de retreino, CI/CD e monitoramento em tempo real.
+O protótipo classifica textos em três níveis de urgência (**Normal**, **Atenção** e **Urgente**). A equipe comparou duas formas de executar o mesmo classificador e acompanhou o efeito na latência e na qualidade das classificações.
+
+**Resultado do benchmark** — Na amostra de 50 laudos, a latência média caiu de **72,87 ms para 2,44 ms** com ONNX Runtime. O F1 macro permaneceu em **0,52**. Essa medição avalia o protótipo em condições de teste e não estabelece segurança para uso clínico.
+
+O projeto inclui API em FastAPI, empacotamento com Docker, testes automatizados, CI/CD e monitoramento do modelo.
 
 ## Vídeo de Demonstração (STAR)
 
@@ -165,7 +168,7 @@ otimizada via ONNX Runtime. O TF-IDF permanece em joblib e o Random Forest
 expressiva. Números gerados com `python -m src.model.benchmark`
 (amostra de 50 laudos do conjunto de teste).
 
-| Modelo / Abordagem | Acurácia (F1 macro) | Latência Média (ms) | Taxa de Vazão (Req/s) | Status |
+| Modelo / Abordagem | F1 macro | Latência Média (ms) | Taxa de Vazão (Req/s) | Status |
 | :--- | :---: | :---: | :---: | :---: |
 | **Modelo Base (TF-IDF + Random Forest)** | 0.52 | 72.87 | 13.72 | Baseline |
 | **Modelo Otimizado (ONNX Runtime)** | 0.52 | 2.44 | 410.66 | Otimizado |
@@ -218,7 +221,7 @@ source .venv/bin/activate  # No Linux/macOS
 # .venv\Scripts\activate  # No Windows
 
 # Executar a API com hot-reload
-uvicorn src.api.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn src.api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 *   Acesse a documentação interativa da API em: `http://localhost:8000/docs`
 
@@ -233,23 +236,14 @@ docker-compose up --build -d
 #### Portas dos Serviços Locais:
 *   **FastAPI API REST:** `http://localhost:8000`
 *   **Prometheus Console:** `http://localhost:9090`
-*   **Grafana Dashboard:** `http://localhost:3000` (Credenciais padrão: admin / admin)
+*   **Grafana Dashboard:** `http://localhost:3000`
 
 Para o detalhamento das métricas expostas, dos painéis do dashboard e do
 passo a passo de validação local, consulte [`docs/monitoring.md`](docs/monitoring.md).
 
-#### Instância em Produção (VPS)
+#### Acesso a ambientes externos
 
-A stack também está no ar na VPS do grupo para avaliação:
-
-*   **API:** `http://82.29.57.75:8000` (docs em `/docs`)
-*   **Prometheus:** `http://82.29.57.75:9090`
-*   **Grafana:** `http://82.29.57.75:3000` — usuário `admin`, senha `mlfiap2026`
-
-A senha do Grafana nessa instância foi trocada manualmente via UI e fica
-salva no volume `grafana_data`; um novo deploy a partir de um volume vazio
-faz a senha voltar ao padrão `admin/admin`. Acesso temporário, mantido só
-para a avaliação — o serviço será derrubado em seguida.
+Solicite acesso individual à equipe responsável. Use credenciais próprias e configure a autenticação antes de expor serviços na rede.
 
 ### 5.5. Orquestração de Retreino (Apache Airflow)
 
